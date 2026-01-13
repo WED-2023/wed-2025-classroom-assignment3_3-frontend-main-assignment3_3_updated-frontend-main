@@ -1,56 +1,40 @@
 <template>
-  <div class="container">
-    <h3>{{ title }}</h3>
-    
-    <div class="row">
-      <div class="col" v-for="r in recipes" :key="r.id">
-        <RecipePreview class="recipePreview" :recipe="r" />
-      </div>
+  <div class="recipe-list-container">
+    <div class="recipe-grid">
+      <RecipePreview
+        v-for="r in recipes"
+        :key="r.id"
+        :recipe="r"
+        :isShowDelete="isShowDelete" 
+        @update-favorite="(id, isFav) => $emit('update-favorite', id, isFav)"
+        @delete-recipe="(id) => $emit('delete-recipe', id)"
+        @refresh="$emit('refresh')"
+      />
     </div>
   </div>
 </template>
 
 <script>
 import RecipePreview from "./RecipePreview.vue";
-
 export default {
   name: "RecipePreviewList",
-  components: {
-    RecipePreview,
-  },
+  components: { RecipePreview },
   props: {
-    title: {
-      type: String,
-      required: true,
-    },
-  },
-  data() {
-    return {
-      recipes: [],
-    };
-  },
-  mounted() {
-    this.updateRecipes();
-  },
-  methods: {
-    async updateRecipes() {
-      try {
-        const response = await this.axios.get(
-          this.$root.store.server_domain + "/recipes/random"
-        );
-        const recipes = response.data.recipes;
-        this.recipes = [];
-        this.recipes.push(...recipes);
-      } catch (error) {
-        console.log(error);
-      }
-    },
-  },
+    recipes: { type: Array, required: true },
+    isShowDelete: { type: Boolean, default: false }
+  }
 };
 </script>
 
 <style scoped>
-.container {
-  min-height: 400px;
+.recipe-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  justify-content: center;
 }
+
+
+
+
 </style>
